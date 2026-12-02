@@ -150,7 +150,7 @@
       </div>
 
       <div class="fila">
-        <button id="btnDescargar" type="button">Descargar PNG (1080×1080)</button>
+        <button id="btnDescargar" type="button">Guardar y compartir (1080×1080)</button>
       </div>
     </div>
 
@@ -194,7 +194,6 @@
       const limpio = (bruto || "").trim();
       if (!limpio) return;
 
-      // Busca una cita típica al final, como "1 Juan 5:14-15" o "(Salmos 23:1)"
       const matchFinal = limpio.match(/[\(\[]?\s*((?:[1-3]\s*)?[A-Za-zÁÉÍÓÚáéíóúñÑ]+\s+\d+:\d+(?:-\d+)?)\s*[\)\]]?$/);
       if (matchFinal) {
         const citaDetectada = matchFinal[1].trim();
@@ -208,7 +207,7 @@
       } else {
         const lineas = limpio.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (lineas.length >= 2) {
-          citaInput.value = lineas[lineas.length - 1].replace(/^[\(\[]|[\)\]]$/g, "");
+          citaInput.value = lineas[lineas.length - 1].replace(/^[\([]|[\)]]$/g, "");
           versoInput.value = lineas.slice(0, -1).join(" ").replace(/^[“"']|[”"']$/g, "");
         } else {
           versoInput.value = limpio.replace(/^[“"']|[”"']$/g, "");
@@ -261,14 +260,12 @@
       const W = canvas.width;
       const H = canvas.height;
 
-      // Fondo cálido tipo papel
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, "#fbf7f1");
       grad.addColorStop(1, "#eadbc8");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Marco interior suave
       ctx.strokeStyle = "rgba(122, 88, 58, 0.22)";
       ctx.lineWidth = 3;
       ctx.strokeRect(56, 56, W - 112, H - 112);
@@ -313,32 +310,40 @@
       }
     }
 
-    document.getElementById("btnPegar").addEventListener("click", async () => {
-      try {
-        const clip = await navigator.clipboard.readText();
-        if (clip) {
-          rawInput.value = clip;
-          separarTextoYCita(clip);
-          return;
+    async function guardarEnGaleria() {
+      const dataUrl = canvas.toDataURL("image/png");
+      const base64Data = dataUrl.split(",")[1];
+      const nombreArchivo = `versiculo-${Date.now()}.png`;
+
+      const cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        try {
+          const Filesystem = cap.Plugins?.Filesystem;
+          const Share = cap.Plugins?.Share;
+
+          if (Filesystem) {
+            const guardado = await Filesystem.writeFile({
+              path: `Pictures/Versiculos/${nombreArchivo}`,
+              data: base64Data,
+              directory: "EXTERNAL_STORAGE",
+              recursive: true
+            });
+
+            alert("Imagen guardada en la galería.");
+
+            if (Share && guardado?.uri) {
+              await Share.share({
+                title: "Versículo",
+                url: guardado.uri,
+                dialogTitle: "Compartir versículo"
+              });
+            }
+            return;
+          }
+        } catch (err) {
+          alert("No se pudo guardar directo en galería: " + (err?.message || err));
         }
-      } catch (_) {}
-      rawInput.focus();
-    });
+      }
 
-    rawInput.addEventListener("input", () => separarTextoYCita(rawInput.value));
-    versoInput.addEventListener("input", dibujar);
-    citaInput.addEventListener("input", dibujar);
-    paginaInput.addEventListener("input", dibujar);
-    document.getElementById("btnGenerar").addEventListener("click", generarVersiculo);
-
-    document.getElementById("btnDescargar").addEventListener("click", () => {
       const enlace = document.createElement("a");
-      enlace.download = "versiculo-facebook.png";
-      enlace.href = canvas.toDataURL("image/png");
-      enlace.click();
-    });
-
-    generarVersiculo();
-  </script>
-</body>
-</html>
+      enlace.

@@ -89,6 +89,12 @@
       border: 1px solid var(--border);
     }
 
+    .estado {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
     .preview-wrap {
       display: flex;
       justify-content: center;
@@ -150,8 +156,11 @@
       </div>
 
       <div class="fila">
-        <button id="btnDescargar" type="button">Guardar y compartir (1080×1080)</button>
+        <button id="btnGuardar" type="button">Guardar en galería (1080×1080)</button>
+        <button id="btnCompartir" class="secundario" type="button">Compartir imagen</button>
       </div>
+
+      <div id="estadoMsg" class="estado"></div>
     </div>
 
     <div class="panel">
@@ -185,10 +194,15 @@
     const citaInput = document.getElementById("citaInput");
     const paginaInput = document.getElementById("paginaInput");
     const temaSelect = document.getElementById("temaSelect");
+    const estadoMsg = document.getElementById("estadoMsg");
     const canvas = document.getElementById("lienzo");
     const ctx = canvas.getContext("2d");
 
     let ultimoIndice = -1;
+
+    function setEstado(msg) {
+      estadoMsg.textContent = msg || "";
+    }
 
     function separarTextoYCita(bruto) {
       const limpio = (bruto || "").trim();
@@ -207,7 +221,7 @@
       } else {
         const lineas = limpio.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (lineas.length >= 2) {
-          citaInput.value = lineas[lineas.length - 1].replace(/^[\([]|[\)]]$/g, "");
+          citaInput.value = lineas[lineas.length - 1].replace(/^[\(\[]|[\)\]]$/g, "");
           versoInput.value = lineas.slice(0, -1).join(" ").replace(/^[“"']|[”"']$/g, "");
         } else {
           versoInput.value = limpio.replace(/^[“"']|[”"']$/g, "");
@@ -234,6 +248,7 @@
       versoInput.value = elegido.texto;
       citaInput.value = elegido.cita;
       rawInput.value = `${elegido.texto} ${elegido.cita}`;
+      setEstado("");
       dibujar();
     }
 
@@ -310,40 +325,140 @@
       }
     }
 
-    async function guardarEnGaleria() {
-      const dataUrl = canvas.toDataURL("image/png");
-      const base64Data = dataUrl.split(",")[1];
+    function esAppNativa() {
+      return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    }
+
+    function obtenerBase64Png() {
+      return canvas.toDataURL("image/png").split(",")[1];
+    }
+
+    async function guardarImagen() {
       const nombreArchivo = `versiculo-${Date.now()}.png`;
+      setEstado("Guardando imagen...");
 
-      const cap = window.Capacitor;
-      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+      if (esAppNativa()) {
+        const Filesystem = window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+        if (!Filesystem) {
+          setEstado("Plugin Filesystem no disponible en esta compilación.");
+          return;
+        }
+
         try {
-          const Filesystem = cap.Plugins?.Filesystem;
-          const Share = cap.Plugins?.Share;
+          if (typeof Filesystem.requestPermissions === "function") {
+            await Filesystem.requestPermissions();
+          }
 
-          if (Filesystem) {
-            const guardado = await Filesystem.writeFile({
-              path: `Pictures/Versiculos/${nombreArchivo}`,
-              data: base64Data,
-              directory: "EXTERNAL_STORAGE",
+          // Guarda en carpeta pública Pictures/Versiculos y/o External para visibilidad en galería
+          await Filesystem.writeFile({
+            path: `Pictures/Versiculos/${nombreArchivo}`,
+            data: obtenerBase64Png(),
+            directory: "EXTERNAL_STORAGE",
+            recursive: true
+          });
+
+          setEstado(`Guardada en galería: Pictures/Versiculos/${nombreArchivo}`);
+          return;
+        } catch (err) {
+          // Respaldo en directorio de datos de la app si EXTERNAL_STORAGE es restringido
+          try {
+            await Filesystem.writeFile({
+              path: nombreArchivo,
+              data: obtenerBase64Png(),
+              directory: "DATA",
               recursive: true
             });
-
-            alert("Imagen guardada en la galería.");
-
-            if (Share && guardado?.uri) {
-              await Share.share({
-                title: "Versículo",
-                url: guardado.uri,
-                dialogTitle: "Compartir versículo"
-              });
-            }
+            setEstado(`Guardada en almacenamiento interno de la app (${nombreArchivo}). Usa "Compartir imagen" para enviarla.`);
+            return;
+          } catch (err2) {
+            setEstado("Error al guardar: " + (err2 && err2.message ? err2.message : err2));
             return;
           }
-        } catch (err) {
-          alert("No se pudo guardar directo en galería: " + (err?.message || err));
         }
       }
 
       const enlace = document.createElement("a");
-      enlace.
+      enlace.download = nombreArchivo;
+      enlace.href = canvas.toDataURL("image/png");
+      enlace.click();
+      setEstado("Descarga iniciada en el navegador.");
+    }
+
+    async function compartirImagen() {
+      const nombreArchivo = `versiculo-${Date.now()}.png`;
+      setEstado("Preparando para compartir...");
+
+      if (esAppNativa()) {
+        const Filesystem = window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+        const Share = window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+
+        if (!Filesystem || !Share) {
+          setEstado("Faltan plugins nativos para compartir.");
+          return;
+        }
+
+        try {
+          const escrito = await Filesystem.writeFile({
+            path: nombreArchivo,
+            data: obtenerBase64Png(),
+            directory: "CACHE",
+            recursive: true
+          });
+
+          await Share.share({
+            title: citaInput.value || "Versículo",
+            text: `${versoInput.value} (${citaInput.value})`,
+            url: escrito.uri,
+            dialogTitle: "Compartir versículo"
+          });
+          setEstado("Listo para compartir.");
+          return;
+        } catch (err) {
+          setEstado("No se pudo compartir: " + (err && err.message ? err.message : err));
+          return;
+        }
+      }
+
+      try {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        const archivo = new File([blob], nombreArchivo, { type: "image/png" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+          await navigator.share({
+            title: citaInput.value || "Versículo",
+            files: [archivo]
+          });
+          setEstado("Imagen compartida.");
+        } else {
+          guardarImagen();
+        }
+      } catch (err) {
+        setEstado("Compartir no disponible en este navegador.");
+      }
+    }
+
+    document.getElementById("btnPegar").addEventListener("click", async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) {
+          rawInput.value = clip;
+          separarTextoYCita(clip);
+          setEstado("Texto pegado y separado.");
+          return;
+        }
+      } catch (_) {}
+      rawInput.focus();
+      setEstado("Pega el texto en el recuadro para separarlo automáticamente.");
+    });
+
+    rawInput.addEventListener("input", () => separarTextoYCita(rawInput.value));
+    versoInput.addEventListener("input", dibujar);
+    citaInput.addEventListener("input", dibujar);
+    paginaInput.addEventListener("input", dibujar);
+    document.getElementById("btnGenerar").addEventListener("click", generarVersiculo);
+    document.getElementById("btnGuardar").addEventListener("click", guardarImagen);
+    document.getElementById("btnCompartir").addEventListener("click", compartirImagen);
+
+    generarVersiculo();
+  </script>
+</body>
+</html>

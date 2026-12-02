@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Generador de Versículos</title>
+  <style>
+    :root {
+      --bg: #f4efe8;
+      --card: #ffffff;
+      --ink: #2a231f;
+      --muted: #6e5f55;
+      --accent: #7a583a;
+      --border: #e3d9ce;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .fila {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      flex: 1 1 200px;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secundario {
+      background: #efe7de;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      background: #e9e1d7;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <h1>Versículos para Facebook</h1>
+
+      <div class="fila">
+        <button id="btnPegar" type="button">Pegar y llenar</button>
+        <label style="flex: 1 1 180px;">
+          Tema
+          <select id="temaSelect">
+            <option value="Todos">Todos los temas</option>
+            <option value="Amor">Amor</option>
+            <option value="Oración">Oración</option>
+            <option value="Felicidad">Felicidad</option>
+            <option value="Perdón">Perdón</option>
+            <option value="Salvación">Salvación</option>
+          </select>
+        </label>
+        <button id="btnGenerar" class="secundario" type="button">Generar cita</button>
+      </div>
+
+      <label>
+        Pegar texto completo (versículo + cita)
+        <textarea id="rawInput" placeholder="Ejemplo: El que no ama no ha conocido a Dios, porque Dios es amor. 1 Juan 4:8"></textarea>
+      </label>
+
+      <label>
+        Texto del versículo
+        <textarea id="versoInput" placeholder="Escribe o pega aquí el texto del versículo"></textarea>
+      </label>
+
+      <div class="fila">
+        <label>
+          Cita bíblica
+          <input id="citaInput" type="text" placeholder="Ej. 1 Juan 5:14-15" />
+        </label>
+        <label>
+          Nombre de la página
+          <input id="paginaInput" type="text" value="Oraciones Diarias" />
+        </label>
+      </div>
+
+      <div class="fila">
+        <button id="btnDescargar" type="button">Descargar PNG (1080×1080)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="preview-wrap">
+        <canvas id="lienzo" width="1080" height="1080"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BANCO = [
+      { tema: "Amor", cita: "1 Juan 4:8", texto: "El que no ama no ha conocido a Dios, porque Dios es amor." },
+      { tema: "Amor", cita: "Romanos 8:38-39", texto: "Ni lo alto ni lo profundo ni ninguna otra cosa creada podrá separarnos del amor de Dios." },
+      { tema: "Amor", cita: "1 Corintios 13:4", texto: "El amor es paciente y bondadoso; no tiene envidia ni se jacta." },
+      { tema: "Oración", cita: "1 Juan 5:14-15", texto: "Esta es la confianza que tenemos en él: que si pedimos algo conforme a su voluntad, él nos oye." },
+      { tema: "Oración", cita: "Filipenses 4:6", texto: "No se preocupen por nada; en cambio, oren por todo y presenten sus peticiones a Dios." },
+      { tema: "Oración", cita: "Jeremías 33:3", texto: "Clama a mí y yo te responderé, y te daré a conocer cosas grandes y difíciles." },
+      { tema: "Felicidad", cita: "Salmos 118:24", texto: "Este es el día en que actuó el Señor; regocijémonos y alegrémonos en él." },
+      { tema: "Felicidad", cita: "Nehemías 8:10", texto: "El gozo del Señor es nuestra fortaleza." },
+      { tema: "Felicidad", cita: "Salmos 16:11", texto: "En tu presencia hay plenitud de alegría; a tu diestra, deleites para siempre." },
+      { tema: "Perdón", cita: "Efesios 4:32", texto: "Sean bondadosos y compasivos unos con otros, y perdónense tal como Dios los perdonó." },
+      { tema: "Perdón", cita: "1 Juan 1:9", texto: "Si confesamos nuestros pecados, él es fiel y justo para perdonar nuestros pecados." },
+      { tema: "Perdón", cita: "Colosenses 3:13", texto: "Soportándose unos a otros y perdonándose, si alguno tiene queja contra otro." },
+      { tema: "Salvación", cita: "Juan 3:16", texto: "Porque de tal manera amó Dios al mundo que dio a su Hijo unigénito para que no se pierda." },
+      { tema: "Salvación", cita: "Efesios 2:8", texto: "Porque por gracia ustedes han sido salvados mediante la fe; esto no procede de ustedes." },
+      { tema: "Salvación", cita: "Romanos 10:9", texto: "Si confiesas con tu boca que Jesús es el Señor y crees en tu corazón, serás salvo." }
+    ];
+
+    const rawInput = document.getElementById("rawInput");
+    const versoInput = document.getElementById("versoInput");
+    const citaInput = document.getElementById("citaInput");
+    const paginaInput = document.getElementById("paginaInput");
+    const temaSelect = document.getElementById("temaSelect");
+    const canvas = document.getElementById("lienzo");
+    const ctx = canvas.getContext("2d");
+
+    let ultimoIndice = -1;
+
+    function separarTextoYCita(bruto) {
+      const limpio = (bruto || "").trim();
+      if (!limpio) return;
+
+      // Busca una cita típica al final, como "1 Juan 5:14-15" o "(Salmos 23:1)"
+      const matchFinal = limpio.match(/[\(\[]?\s*((?:[1-3]\s*)?[A-Za-zÁÉÍÓÚáéíóúñÑ]+\s+\d+:\d+(?:-\d+)?)\s*[\)\]]?$/);
+      if (matchFinal) {
+        const citaDetectada = matchFinal[1].trim();
+        const textoDetectado = limpio
+          .slice(0, matchFinal.index)
+          .trim()
+          .replace(/^[“"']|[”"']$/g, "")
+          .trim();
+        versoInput.value = textoDetectado || limpio;
+        citaInput.value = citaDetectada;
+      } else {
+        const lineas = limpio.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lineas.length >= 2) {
+          citaInput.value = lineas[lineas.length - 1].replace(/^[\(\[]|[\)\]]$/g, "");
+          versoInput.value = lineas.slice(0, -1).join(" ").replace(/^[“"']|[”"']$/g, "");
+        } else {
+          versoInput.value = limpio.replace(/^[“"']|[”"']$/g, "");
+        }
+      }
+      dibujar();
+    }
+
+    function generarVersiculo() {
+      const tema = temaSelect.value;
+      const candidatos = tema === "Todos"
+        ? BANCO
+        : BANCO.filter(item => item.tema === tema);
+
+      if (!candidatos.length) return;
+
+      let idx = Math.floor(Math.random() * candidatos.length);
+      if (candidatos.length > 1 && idx === ultimoIndice) {
+        idx = (idx + 1) % candidatos.length;
+      }
+      ultimoIndice = idx;
+
+      const elegido = candidatos[idx];
+      versoInput.value = elegido.texto;
+      citaInput.value = elegido.cita;
+      rawInput.value = `${elegido.texto} ${elegido.cita}`;
+      dibujar();
+    }
+
+    function envolverLineas(texto, maxAncho, tamFuente) {
+      ctx.font = `500 ${tamFuente}px Georgia, serif`;
+      const palabras = texto.split(/\s+/).filter(Boolean);
+      const lineas = [];
+      let actual = "";
+
+      for (const palabra of palabras) {
+        const prueba = actual ? `${actual} ${palabra}` : palabra;
+        if (ctx.measureText(prueba).width <= maxAncho) {
+          actual = prueba;
+        } else {
+          if (actual) lineas.push(actual);
+          actual = palabra;
+        }
+      }
+      if (actual) lineas.push(actual);
+      return lineas;
+    }
+
+    function dibujar() {
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Fondo cálido tipo papel
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "#fbf7f1");
+      grad.addColorStop(1, "#eadbc8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Marco interior suave
+      ctx.strokeStyle = "rgba(122, 88, 58, 0.22)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      const texto = (versoInput.value || "").trim();
+      const cita = (citaInput.value || "").trim().toUpperCase();
+      const pagina = (paginaInput.value || "").trim();
+
+      const maxAncho = W - 210;
+      let tamFuente = texto.length > 220 ? 40 : texto.length > 140 ? 48 : 56;
+      let lineas = envolverLineas(texto, maxAncho, tamFuente);
+
+      while (lineas.length > 9 && tamFuente > 30) {
+        tamFuente -= 2;
+        lineas = envolverLineas(texto, maxAncho, tamFuente);
+      }
+
+      const interlineado = Math.round(tamFuente * 1.45);
+      const altoBloque = lineas.length * interlineado;
+      let yActual = (H - altoBloque) / 2 - 20;
+
+      ctx.fillStyle = "#2c221e";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `500 ${tamFuente}px Georgia, serif`;
+
+      for (const linea of lineas) {
+        ctx.fillText(linea, W / 2, yActual);
+        yActual += interlineado;
+      }
+
+      if (cita) {
+        ctx.fillStyle = "#7a583a";
+        ctx.font = "700 28px system-ui, sans-serif";
+        ctx.fillText(`📖 ${cita}`, W / 2, yActual + 36);
+      }
+
+      if (pagina) {
+        ctx.fillStyle = "#7d6b5d";
+        ctx.font = "600 24px system-ui, sans-serif";
+        ctx.fillText(pagina, W / 2, H - 96);
+      }
+    }
+
+    document.getElementById("btnPegar").addEventListener("click", async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) {
+          rawInput.value = clip;
+          separarTextoYCita(clip);
+          return;
+        }
+      } catch (_) {}
+      rawInput.focus();
+    });
+
+    rawInput.addEventListener("input", () => separarTextoYCita(rawInput.value));
+    versoInput.addEventListener("input", dibujar);
+    citaInput.addEventListener("input", dibujar);
+    paginaInput.addEventListener("input", dibujar);
+    document.getElementById("btnGenerar").addEventListener("click", generarVersiculo);
+
+    document.getElementById("btnDescargar").addEventListener("click", () => {
+      const enlace = document.createElement("a");
+      enlace.download = "versiculo-facebook.png";
+      enlace.href = canvas.toDataURL("image/png");
+      enlace.click();
+    });
+
+    generarVersiculo();
+  </script>
+</body>
+</html>

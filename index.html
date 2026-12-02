@@ -172,21 +172,55 @@
 
   <script>
     const BANCO = [
+      // AMOR
       { tema: "Amor", cita: "1 Juan 4:8", texto: "El que no ama no ha conocido a Dios, porque Dios es amor." },
+      { tema: "Amor", cita: "1 Juan 4:19", texto: "Nosotros amamos a Dios porque él nos amó primero." },
       { tema: "Amor", cita: "Romanos 8:38-39", texto: "Ni lo alto ni lo profundo ni ninguna otra cosa creada podrá separarnos del amor de Dios." },
       { tema: "Amor", cita: "1 Corintios 13:4", texto: "El amor es paciente y bondadoso; no tiene envidia ni se jacta." },
+      { tema: "Amor", cita: "1 Corintios 13:7", texto: "Todo lo disculpa, todo lo cree, todo lo espera, todo lo soporta." },
+      { tema: "Amor", cita: "Juan 15:12", texto: "Este es mi mandamiento: que se amen los unos a los otros como yo los he amado." },
+      { tema: "Amor", cita: "Romanos 5:8", texto: "Pero Dios demuestra su amor por nosotros en esto: en que cuando aún éramos pecadores, Cristo murió por nosotros." },
+      { tema: "Amor", cita: "Proverbios 10:12", texto: "El odio provoca disensiones, pero el amor cubre todas las faltas." },
+
+      // ORACIÓN
       { tema: "Oración", cita: "1 Juan 5:14-15", texto: "Esta es la confianza que tenemos en él: que si pedimos algo conforme a su voluntad, él nos oye." },
       { tema: "Oración", cita: "Filipenses 4:6", texto: "No se preocupen por nada; en cambio, oren por todo y presenten sus peticiones a Dios." },
       { tema: "Oración", cita: "Jeremías 33:3", texto: "Clama a mí y yo te responderé, y te daré a conocer cosas grandes y difíciles." },
+      { tema: "Oración", cita: "Mateo 21:22", texto: "Si creen, recibirán todo lo que pidan en oración." },
+      { tema: "Oración", cita: "Salmos 145:18", texto: "Cercano está el Señor a todos los que lo invocan, a todos los que lo invocan de veras." },
+      { tema: "Oración", cita: "Santiago 5:16", texto: "La oración eficaz del justo puede mucho y es efectiva." },
+      { tema: "Oración", cita: "1 Tesalonicenses 5:17", texto: "Oren sin cesar." },
+      { tema: "Oración", cita: "Salmos 66:19", texto: "Pero ciertamente me escuchó Dios; atendió a la voz de mi súplica." },
+
+      // FELICIDAD
       { tema: "Felicidad", cita: "Salmos 118:24", texto: "Este es el día en que actuó el Señor; regocijémonos y alegrémonos en él." },
       { tema: "Felicidad", cita: "Nehemías 8:10", texto: "El gozo del Señor es nuestra fortaleza." },
       { tema: "Felicidad", cita: "Salmos 16:11", texto: "En tu presencia hay plenitud de alegría; a tu diestra, deleites para siempre." },
+      { tema: "Felicidad", cita: "Filipenses 4:4", texto: "Alégrense siempre en el Señor. Insisto: ¡alégrense!" },
+      { tema: "Felicidad", cita: "Salmos 37:4", texto: "Deléitate en el Señor, y él te concederá los deseos de tu corazón." },
+      { tema: "Felicidad", cita: "Juan 16:24", texto: "Pidan y recibirán, para que su alegría sea completa." },
+      { tema: "Felicidad", cita: "Romanos 15:13", texto: "Que el Dios de la esperanza los llene de todo gozo y paz a ustedes que creen." },
+      { tema: "Felicidad", cita: "Salmos 126:3", texto: "Grandes cosas ha hecho el Señor con nosotros; estamos alegres." },
+
+      // PERDÓN
       { tema: "Perdón", cita: "Efesios 4:32", texto: "Sean bondadosos y compasivos unos con otros, y perdónense tal como Dios los perdonó." },
       { tema: "Perdón", cita: "1 Juan 1:9", texto: "Si confesamos nuestros pecados, él es fiel y justo para perdonar nuestros pecados." },
       { tema: "Perdón", cita: "Colosenses 3:13", texto: "Soportándose unos a otros y perdonándose, si alguno tiene queja contra otro." },
+      { tema: "Perdón", cita: "Mateo 6:14", texto: "Porque si perdonan a otros sus ofensas, también los perdonará a ustedes su Padre celestial." },
+      { tema: "Perdón", cita: "Salmos 86:5", texto: "Tú, Señor, eres bueno y perdonador, grande en misericordia para con todos los que te invocan." },
+      { tema: "Perdón", cita: "Isaías 1:18", texto: "Aunque sus pecados sean como la grana, como la nieve serán emblanquecidos." },
+      { tema: "Perdón", cita: "Miqueas 7:18", texto: "¿Qué Dios como tú, que perdona la maldad y pasa por alto el pecado del remanente?" },
+      { tema: "Perdón", cita: "Hechos 3:19", texto: "Arrepiéntanse y vuélvanse a Dios, para que sean borrados sus pecados." },
+
+      // SALVACIÓN
       { tema: "Salvación", cita: "Juan 3:16", texto: "Porque de tal manera amó Dios al mundo que dio a su Hijo unigénito para que no se pierda." },
       { tema: "Salvación", cita: "Efesios 2:8", texto: "Porque por gracia ustedes han sido salvados mediante la fe; esto no procede de ustedes." },
-      { tema: "Salvación", cita: "Romanos 10:9", texto: "Si confiesas con tu boca que Jesús es el Señor y crees en tu corazón, serás salvo." }
+      { tema: "Salvación", cita: "Romanos 10:9", texto: "Si confiesas con tu boca que Jesús es el Señor y crees en tu corazón, serás salvo." },
+      { tema: "Salvación", cita: "Hechos 4:12", texto: "En ningún otro hay salvación, porque no hay otro nombre bajo el cielo dado a los hombres." },
+      { tema: "Salvación", cita: "Juan 10:9", texto: "Yo soy la puerta; el que por mí entrare será salvo." },
+      { tema: "Salvación", cita: "Romanos 10:13", texto: "Todo aquel que invoque el nombre del Señor será salvo." },
+      { tema: "Salvación", cita: "Salmos 62:1", texto: "En Dios solamente está callada mi alma; de él viene mi salvación." },
+      { tema: "Salvación", cita: "1 Juan 5:11", texto: "Y este es el testimonio: que Dios nos ha dado vida eterna, y esta vida está en su Hijo." }
     ];
 
     const rawInput = document.getElementById("rawInput");
@@ -198,10 +232,66 @@
     const canvas = document.getElementById("lienzo");
     const ctx = canvas.getContext("2d");
 
-    let ultimoIndice = -1;
+    // Bolsas por tema para garantizar que no se repita hasta agotar todos los del tema
+    const bolsasPorTema = new Map();
+    let ultimaCitaMostrada = "";
 
     function setEstado(msg) {
       estadoMsg.textContent = msg || "";
+    }
+
+    function obtenerCandidatosPorTema(tema) {
+      const lista = tema === "Todos"
+        ? BANCO
+        : BANCO.filter(item => item.tema === tema);
+
+      // Deduplica por cita por si se agregan entradas repetidas en el futuro
+      const vistos = new Set();
+      return lista.filter(item => {
+        const clave = `${item.cita.toLowerCase()}|${item.texto.toLowerCase()}`;
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+      });
+    }
+
+    function rellenarBolsa(tema) {
+      const candidatos = obtenerCandidatosPorTema(tema);
+      // Mezcla tipo Fisher-Yates
+      const copia = [...candidatos];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      // Si el primero de la nueva bolsa es igual al último mostrado, lo mueve al final
+      if (copia.length > 1 && copia[0].cita === ultimaCitaMostrada) {
+        const primero = copia.shift();
+        copia.push(primero);
+      }
+      bolsasPorTema.set(tema, copia);
+      return copia;
+    }
+
+    function generarVersiculo() {
+      const tema = temaSelect.value;
+      let bolsa = bolsasPorTema.get(tema);
+
+      if (!bolsa || bolsa.length === 0) {
+        bolsa = rellenarBolsa(tema);
+      }
+
+      const elegido = bolsa.pop();
+      if (!elegido) return;
+
+      ultimaCitaMostrada = elegido.cita;
+      versoInput.value = elegido.texto;
+      citaInput.value = elegido.cita;
+      rawInput.value = `${elegido.texto} ${elegido.cita}`;
+
+      const totalTema = obtenerCandidatosPorTema(tema).length;
+      const restantes = bolsa.length;
+      setEstado(`Tema: ${tema} · Quedan ${restantes} sin repetir de ${totalTema}.`);
+      dibujar();
     }
 
     function separarTextoYCita(bruto) {
@@ -227,28 +317,6 @@
           versoInput.value = limpio.replace(/^[“"']|[”"']$/g, "");
         }
       }
-      dibujar();
-    }
-
-    function generarVersiculo() {
-      const tema = temaSelect.value;
-      const candidatos = tema === "Todos"
-        ? BANCO
-        : BANCO.filter(item => item.tema === tema);
-
-      if (!candidatos.length) return;
-
-      let idx = Math.floor(Math.random() * candidatos.length);
-      if (candidatos.length > 1 && idx === ultimoIndice) {
-        idx = (idx + 1) % candidatos.length;
-      }
-      ultimoIndice = idx;
-
-      const elegido = candidatos[idx];
-      versoInput.value = elegido.texto;
-      citaInput.value = elegido.cita;
-      rawInput.value = `${elegido.texto} ${elegido.cita}`;
-      setEstado("");
       dibujar();
     }
 
@@ -349,7 +417,6 @@
             await Filesystem.requestPermissions();
           }
 
-          // Guarda en carpeta pública Pictures/Versiculos y/o External para visibilidad en galería
           await Filesystem.writeFile({
             path: `Pictures/Versiculos/${nombreArchivo}`,
             data: obtenerBase64Png(),
@@ -360,7 +427,6 @@
           setEstado(`Guardada en galería: Pictures/Versiculos/${nombreArchivo}`);
           return;
         } catch (err) {
-          // Respaldo en directorio de datos de la app si EXTERNAL_STORAGE es restringido
           try {
             await Filesystem.writeFile({
               path: nombreArchivo,
@@ -454,6 +520,7 @@
     versoInput.addEventListener("input", dibujar);
     citaInput.addEventListener("input", dibujar);
     paginaInput.addEventListener("input", dibujar);
+    temaSelect.addEventListener("change", generarVersiculo);
     document.getElementById("btnGenerar").addEventListener("click", generarVersiculo);
     document.getElementById("btnGuardar").addEventListener("click", guardarImagen);
     document.getElementById("btnCompartir").addEventListener("click", compartirImagen);
